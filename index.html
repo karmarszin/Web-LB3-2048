@@ -7,24 +7,75 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- TODO: сверстать шапку: заголовок "2048", блок текущего счета и рекорда -->
-    <!-- TODO: добавить кнопки "Новая игра", "Отмена хода", "Таблица лидеров" -->
+    <div class="app">
+        <header class="header">
+            <div class="header-top">
+                <h1 class="title">2048</h1>
+                <div class="scores">
+                    <div class="score-box">
+                        <span class="score-label">Счет</span>
+                        <span class="score-value" id="score">0</span>
+                    </div>
+                    <div class="score-box">
+                        <span class="score-label">Рекорд</span>
+                        <span class="score-value" id="best-score">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn" id="new-game-btn" type="button">Новая игра</button>
+                <button class="btn" id="undo-btn" type="button">Отмена хода</button>
+                <button class="btn" id="leaderboard-btn" type="button">Лидеры</button>
+            </div>
+        </header>
 
-    <!-- TODO: контейнер игрового поля 4x4 (сетка генерируется в JS, тут только обертка) -->
-    <div id="game-board" class="game-board"></div>
+        <main class="main">
+            <div class="board" id="game-board"></div>
+        </main>
 
-    <!-- TODO: модальное окно окончания игры:
-         - информационное сообщение
-         - инпут для ввода имени
-         - кнопка "сохранить результат"
-         - кнопка "начать заново"
-         после сохранения: инпут скрывается, сообщение меняется на "ваш рекорд сохранен" -->
+        <div class="mobile-controls" id="mobile-controls">
+            <button class="move-btn" type="button" data-direction="up" aria-label="Вверх">▲</button>
+            <div class="mobile-controls-row">
+                <button class="move-btn" type="button" data-direction="left" aria-label="Влево">◀</button>
+                <button class="move-btn" type="button" data-direction="down" aria-label="Вниз">▼</button>
+                <button class="move-btn" type="button" data-direction="right" aria-label="Вправо">▶</button>
+            </div>
+        </div>
+    </div>
 
-    <!-- TODO: модальное окно лидерборда с таблицей: имя, очки, дата (топ-10) -->
+    <div class="overlay" id="game-over-overlay" hidden>
+        <div class="modal">
+            <p class="modal-message" id="game-over-message">Игра окончена!</p>
+            <form class="save-form" id="save-form">
+                <input class="name-input" type="text" id="player-name" placeholder="Введите имя" maxlength="20" autocomplete="off">
+                <button class="btn" type="submit">Сохранить результат</button>
+            </form>
+            <button class="btn btn-restart" id="restart-btn" type="button">Начать заново</button>
+        </div>
+    </div>
 
-    <!-- TODO: блок мобильного управления: 4 кнопки (вверх/вниз/влево/вправо),
-         виден только во время игры, скрыт при просмотре рекордов и сабмите -->
+    <div class="overlay" id="leaderboard-overlay" hidden>
+        <div class="modal">
+            <h2 class="modal-title">Таблица лидеров</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Очки</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+            <button class="btn" id="close-leaderboard-btn" type="button">Закрыть</button>
+        </div>
+    </div>
 
-    <!-- TODO: подключить скрипты: storage.js, game.js, render.js, input.js, leaderboard.js, main.js -->
+    <script src="js/storage.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

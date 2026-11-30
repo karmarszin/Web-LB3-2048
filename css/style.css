@@ -1,20 +1,452 @@
-/* TODO: базовые стили страницы (фон, шрифты, отступы, центрирование) */
+:root {
+    --neon: #39ff14;
+    --neon-dim: #00cc66;
+    --neon-soft: #8affb4;
+    --glow: rgba(57, 255, 20, 0.55);
+    --glow-strong: rgba(57, 255, 20, 0.85);
+    --bg-dark: #040806;
+    --bg-panel: #0a1410;
+    --cell-bg: #0d1a12;
+    --board-bg: #071009;
+    --text-light: #d6ffe2;
+    --text-dark: #04120a;
+    --cell-size: 90px;
+    --gap: 10px;
+}
 
-/* TODO: стили шапки: заголовок, блок очков, блок рекорда, кнопки */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-/* TODO: стили игрового поля 4x4: сетка, ячейки, отступы между тайлами */
+html {
+    height: 100%;
+}
 
-/* TODO: стили тайлов: размер, скругление, шрифт, цвета для каждого значения
-   (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048 и больше) */
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0a1a10 0%, var(--bg-dark) 60%);
+    color: var(--text-light);
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 10px 40px;
+}
 
-/* TODO: анимации появления новой плитки, движения и слияния плиток (transition/transform) */
+.app {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
 
-/* TODO: стили модальных окон (окончание игры и лидерборд): оверлей, контент, инпут, кнопки */
+.header {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
-/* TODO: стили таблицы лидеров (имя, очки, дата) */
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
 
-/* TODO: стили мобильных кнопок управления */
+.title {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--glow), 0 0 24px var(--glow);
+}
 
-/* TODO: медиазапросы для планшетов и смартфонов:
-   - на десктопе управление стрелками
-   - на мобильных показывать 4 кнопки управления только во время игры */
+.scores {
+    display: flex;
+    gap: 8px;
+}
+
+.score-box {
+    background: var(--bg-panel);
+    color: var(--neon);
+    border: 1px solid var(--neon-dim);
+    border-radius: 6px;
+    padding: 6px 14px;
+    min-width: 72px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 10px var(--glow), inset 0 0 8px rgba(57, 255, 20, 0.15);
+}
+
+.score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--neon-soft);
+}
+
+.score-value {
+    font-size: 24px;
+    font-weight: 700;
+    text-shadow: 0 0 6px var(--glow);
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn {
+    flex: 1;
+    border: 1px solid var(--neon);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    color: var(--neon);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, background 0.15s ease;
+    text-shadow: 0 0 5px var(--glow);
+}
+
+.btn:hover {
+    background: rgba(57, 255, 20, 0.12);
+    box-shadow: 0 0 14px var(--glow);
+}
+
+.btn:active {
+    background: rgba(57, 255, 20, 0.2);
+}
+
+.main {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, var(--cell-size));
+    grid-template-rows: repeat(4, var(--cell-size));
+    gap: var(--gap);
+    padding: var(--gap);
+    background: var(--board-bg);
+    border: 1px solid var(--neon-dim);
+    border-radius: 8px;
+    box-shadow: 0 0 18px var(--glow), inset 0 0 20px rgba(57, 255, 20, 0.1);
+}
+
+.cell {
+    background: var(--cell-bg);
+    border-radius: 6px;
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+.tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--cell-size);
+    height: var(--cell-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 44px;
+    border-radius: 6px;
+    background: var(--cell-bg);
+    color: var(--text-light);
+    transition: top 0.12s ease-in-out, left 0.12s ease-in-out;
+    z-index: 2;
+}
+
+.tile-new {
+    animation: tile-appear 0.2s ease;
+}
+
+.tile-merged {
+    animation: tile-merge 0.2s ease;
+}
+
+.tile-2 {
+    background: #0e2418;
+    color: #7dff9b;
+    box-shadow: 0 0 6px rgba(57, 255, 20, 0.25);
+}
+
+.tile-4 {
+    background: #12301f;
+    color: #7dff9b;
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+}
+
+.tile-8 {
+    background: #1a4a2e;
+    color: #a8ffc5;
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+}
+
+.tile-16 {
+    background: #1f6b3e;
+    color: #d0ffdd;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.4);
+}
+
+.tile-32 {
+    background: #24a050;
+    color: #f0fff5;
+    box-shadow: 0 0 14px rgba(57, 255, 20, 0.5);
+}
+
+.tile-64 {
+    background: #2ed169;
+    color: var(--text-dark);
+    box-shadow: 0 0 16px rgba(57, 255, 20, 0.6);
+    text-shadow: 0 0 4px rgba(57, 255, 20, 0.4);
+}
+
+.tile-128 {
+    background: #39ff6a;
+    color: var(--text-dark);
+    font-size: 36px;
+    box-shadow: 0 0 18px var(--glow);
+    text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+}
+
+.tile-256 {
+    background: #52ff84;
+    color: var(--text-dark);
+    font-size: 36px;
+    box-shadow: 0 0 20px var(--glow);
+}
+
+.tile-512 {
+    background: #6eff9c;
+    color: var(--text-dark);
+    font-size: 36px;
+    box-shadow: 0 0 22px var(--glow-strong);
+}
+
+.tile-1024 {
+    background: #8affb4;
+    color: var(--text-dark);
+    font-size: 28px;
+    box-shadow: 0 0 24px var(--glow-strong);
+}
+
+.tile-2048 {
+    background: #b4ffcc;
+    color: var(--text-dark);
+    font-size: 28px;
+    box-shadow: 0 0 28px var(--glow-strong), 0 0 50px var(--glow);
+}
+
+.tile-super {
+    background: #eafff0;
+    color: var(--text-dark);
+    font-size: 28px;
+    box-shadow: 0 0 30px var(--glow-strong), 0 0 60px var(--glow);
+}
+
+.mobile-controls {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.mobile-controls.visible {
+    display: flex;
+}
+
+.mobile-controls-row {
+    display: flex;
+    gap: 10px;
+}
+
+.move-btn {
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--neon);
+    border-radius: 12px;
+    background: var(--bg-panel);
+    color: var(--neon);
+    font-size: 24px;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, background 0.15s ease;
+    text-shadow: 0 0 6px var(--glow);
+}
+
+.move-btn:active {
+    background: rgba(57, 255, 20, 0.2);
+    box-shadow: 0 0 16px var(--glow);
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 6, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.overlay[hidden] {
+    display: none;
+}
+
+.modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--neon);
+    border-radius: 8px;
+    padding: 24px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 0 24px var(--glow), inset 0 0 16px rgba(57, 255, 20, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.modal-message {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--glow);
+}
+
+.save-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.name-input {
+    border: 1px solid var(--neon-dim);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 16px;
+    color: var(--neon);
+    background: var(--board-bg);
+    outline: none;
+}
+
+.name-input::placeholder {
+    color: rgba(57, 255, 20, 0.5);
+}
+
+.name-input:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 10px var(--glow);
+}
+
+.btn-restart {
+    border-color: var(--neon);
+    background: rgba(57, 255, 20, 0.1);
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--glow);
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+}
+
+.leaderboard-table th {
+    color: var(--text-dark);
+    background: var(--neon);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.leaderboard-table tr:first-child td {
+    color: var(--neon);
+    font-weight: 700;
+    text-shadow: 0 0 6px var(--glow);
+}
+
+@keyframes tile-appear {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes tile-merge {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .title {
+        font-size: 46px;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --cell-size: 72px;
+        --gap: 8px;
+    }
+
+    .title {
+        font-size: 40px;
+    }
+
+    .btn {
+        font-size: 13px;
+        padding: 10px 6px;
+    }
+
+    .tile {
+        font-size: 36px;
+    }
+
+    .tile-128,
+    .tile-256,
+    .tile-512 {
+        font-size: 28px;
+    }
+
+    .tile-1024,
+    .tile-2048,
+    .tile-super {
+        font-size: 22px;
+    }
+}
