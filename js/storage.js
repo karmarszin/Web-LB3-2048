@@ -1,11 +1,53 @@
-// TODO: сохранение состояния игры (поле, счет) в localStorage
+var Store = (function () {
+    var STATE_KEY = 'lb3_2048_state';
+    var LEADERBOARD_KEY = 'lb3_2048_leaderboard';
 
-// TODO: загрузка состояния игры из localStorage (продолжить сессию с последнего действия)
+    function saveState(state) {
+        try {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
 
-// TODO: очистка сохраненного состояния при начале новой игры
+    function loadState() {
+        var raw = localStorage.getItem(STATE_KEY);
+        if (!raw) {
+            return null;
+        }
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            return null;
+        }
+    }
 
-// TODO: сохранение лидерборда в localStorage
+    function clearState() {
+        localStorage.removeItem(STATE_KEY);
+    }
 
-// TODO: загрузка лидерборда из localStorage
+    function saveLeaderboard(list) {
+        try {
+            localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
+        } catch (e) {}
+    }
 
-// TODO: обработка ошибок JSON.parse при чтении из localStorage
+    function loadLeaderboard() {
+        var raw = localStorage.getItem(LEADERBOARD_KEY);
+        if (!raw) {
+            return [];
+        }
+        try {
+            var parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    return {
+        saveState: saveState,
+        loadState: loadState,
+        clearState: clearState,
+        saveLeaderboard: saveLeaderboard,
+        loadLeaderboard: loadLeaderboard
+    };
+})();
