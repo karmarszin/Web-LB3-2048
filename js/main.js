@@ -1,9 +1,98 @@
-// TODO: инициализация игры при загрузке страницы
+var App = (function () {
+    var mobileControls = document.getElementById('mobile-controls');
 
-// TODO: загрузка сохраненного состояния игры из storage.js (продолжить сессию)
+    function saveGame() {
+        Store.saveState(Game.getState());
+    }
 
-// TODO: связывание кнопок интерфейса (новая игра, отмена хода, лидерборд) с логикой
+    function showMobileControls() {
+        if (!Game.isOver()) {
+            mobileControls.classList.add('visible');
+        }
+    }
 
-// TODO: связывание модального окна окончания игры: сохранение результата и перезапуск
+    function hideMobileControls() {
+        mobileControls.classList.remove('visible');
+    }
 
-// TODO: запуск отрисовки поля и обновления счета
+    function afterMove() {
+        saveGame();
+        if (Game.isOver()) {
+            Render.showGameOver();
+            hideMobileControls();
+        }
+    }
+
+    function newGame() {
+        Game.reset();
+        Render.render();
+        saveGame();
+        Render.hideGameOver();
+        showMobileControls();
+    }
+
+    function undo() {
+        if (Game.canUndo()) {
+            Game.undo();
+            Render.render();
+            saveGame();
+        }
+    }
+
+    function openLeaderboard() {
+        hideMobileControls();
+        Leaderboard.open();
+    }
+
+    function closeLeaderboard() {
+        Leaderboard.close();
+        showMobileControls();
+    }
+
+    function handleSaveSubmit(e) {
+        e.preventDefault();
+        var input = document.getElementById('player-name');
+        var name = input.value.trim();
+        if (!name) {
+            return;
+        }
+        Leaderboard.add(name, Game.getScore());
+        Render.showSaveSuccess();
+        saveGame();
+    }
+
+    function init() {
+        var saved = Store.loadState();
+        if (saved) {
+            Game.loadState(saved);
+        } else {
+            Game.init();
+        }
+
+        Render.init();
+        Input.init(afterMove);
+        Leaderboard.load();
+
+        document.getElementById('new-game-btn').addEventListener('click', newGame);
+        document.getElementById('undo-btn').addEventListener('click', undo);
+        document.getElementById('leaderboard-btn').addEventListener('click', openLeaderboard);
+        document.getElementById('close-leaderboard-btn').addEventListener('click', closeLeaderboard);
+        document.getElementById('restart-btn').addEventListener('click', newGame);
+        document.getElementById('save-form').addEventListener('submit', handleSaveSubmit);
+
+        if (Game.isOver()) {
+            Render.showGameOver();
+            hideMobileControls();
+        } else {
+            showMobileControls();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    return {
+        init: init,
+        newGame: newGame,
+        undo: undo
+    };
+})();

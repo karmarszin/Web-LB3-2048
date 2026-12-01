@@ -266,10 +266,6 @@ body {
     margin-top: 4px;
 }
 
-.mobile-controls.visible {
-    display: flex;
-}
-
 .mobile-controls-row {
     display: flex;
     gap: 10px;
@@ -416,6 +412,10 @@ body {
 @media (max-width: 768px) {
     .title {
         font-size: 46px;
+    }
+
+    .mobile-controls.visible {
+        display: flex;
     }
 }
 
